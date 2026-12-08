@@ -1,6 +1,6 @@
 # PaintByChar
 
-<img src="assets/logo.png" alt="PaintByChar logo" width="200" />
+![PaintByChar logo](https://raw.githubusercontent.com/jgd10/PaintByChar/main/assets/logo.png)
 
 [![License: MIT](https://img.shields.io/badge/License-MIT-yellow.svg)](LICENSE)
 [![Python 3.12](https://img.shields.io/badge/python-3.12+-blue.svg)](https://python.org)
@@ -53,16 +53,13 @@ pbc.save_image(img, "output_basic.png")
 
 ## Example output
 
-<div align="center">
-  <img src="README_assets/output_basic.png" alt="Basic example output" width="640" />
-</div>
+![Basic example output](https://raw.githubusercontent.com/jgd10/PaintByChar/main/README_assets/output_basic.png)
 
 ### More example images
 
-<div align="center">
-  <img src="README_assets/style_colored_text.png" alt="Styled text output" width="320" />
-  <img src="README_assets/output_preset_plasma.png" alt="Preset output" width="320" />
-</div>
+![Styled text output](https://raw.githubusercontent.com/jgd10/PaintByChar/main/README_assets/style_colored_text.png)
+
+![Preset output](https://raw.githubusercontent.com/jgd10/PaintByChar/main/README_assets/output_preset_plasma.png)
 
 ## More examples
 
@@ -100,4 +97,4 @@ PaintByChar is currently a small, focused library aimed at grid-based text rende
 
 ## Social preview
 
-A repository preview image is included in [`assets/social-preview.png`](assets/social-preview.png) and can be used as a GitHub social preview or banner asset.
+A repository preview image is included in [`assets/social-preview.png`](https://github.com/jgd10/PaintByChar/blob/main/assets/social-preview.png) and can be used as a GitHub social preview or banner asset.
