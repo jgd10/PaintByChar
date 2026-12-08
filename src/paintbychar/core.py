@@ -144,7 +144,7 @@ def file_to_image(file_path: Path | str,
     Returns:
         Image: The generated image.
     """
-    grid_str = Path(file_path).read_text()
+    grid_str = Path(file_path).read_text(encoding='utf-8')
     img = string_to_image(grid_str, value_colors, preset, background_color, cell_size,
                           render_style, font_path, font_size)
     return img
@@ -262,22 +262,38 @@ tuple[
     except OSError as error:
         warnings.warn(
             f"Could not load font from {font_path}: {error}. "
-            "Attempting to load system fonts.",
+            "Attempting to load installed font.",
             UserWarning,
             stacklevel=2,
         )
+        requested_font_path = font_path
+        font_path = Path(__file__).parent / "fonts" / "RobotoMono-Regular.ttf"
         try:
-            match platform.system():
-                case "Windows":
-                    font = ImageFont.truetype("Arial.ttf", size=font_size)
-                case "Darwin":
-                    font = ImageFont.truetype("Arial.ttf", size=font_size)
-                case "Linux":
-                    font = ImageFont.truetype("DejaVuSans.ttf", size=font_size)
-                case _:
-                    font = ImageFont.load_default(size=font_size)
-        except OSError:
-            raise OSError(f"Could not load font from {font_path}, nor could Arial or DejaVuSans be loaded. Please ensure the font file exists.")
+            font = ImageFont.truetype(font_path, font_size)
+        except OSError as library_font_error:
+            warnings.warn(
+                f"Could not load installed font from {font_path}: "
+                f"{library_font_error}. Attempting to load system fonts.",
+                UserWarning,
+                stacklevel=2,
+            )
+            try:
+                match platform.system():
+                    case "Windows":
+                        font = ImageFont.truetype("Arial.ttf", size=font_size)
+                    case "Darwin":
+                        font = ImageFont.truetype("Arial.ttf", size=font_size)
+                    case "Linux":
+                        font = ImageFont.truetype("DejaVuSans.ttf", size=font_size)
+                    case _:
+                        font = ImageFont.load_default(size=font_size)
+            except OSError:
+                raise OSError(
+                    f"Could not load font from {requested_font_path}, "
+                    f"nor could the library font at {font_path}, nor could "
+                    "the system font be loaded. Please ensure a font file "
+                    "exists."
+                )
     if isinstance(font, ImageFont.FreeTypeFont):
         available = max(1, cell_size - 4)
         while font.size > 1:
