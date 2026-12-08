@@ -122,14 +122,14 @@ def check_grid_string(grid_str: str) -> bool:
     return True
 
 
-def file_to_image(file_path: Path | str,
-                  value_colors: Optional[dict[str, tuple[int, ...]]] = None,
-                  preset: Optional[str] = None,
-                  background_color: tuple[int, int, int] = (255, 255, 255),
-                  cell_size: int = 32,
-                  render_style: RenderStyle = RenderStyle.COLORED_CELLS,
-                  font_path: Path = None,
-                  font_size: Optional[int] = None) -> Image:
+def paint_file(file_path: Path | str,
+               value_colors: Optional[dict[str, tuple[int, ...]]] = None,
+               preset: Optional[str] = None,
+               background_color: tuple[int, int, int] = (255, 255, 255),
+               cell_size: int = 32,
+               render_style: RenderStyle = RenderStyle.COLORED_CELLS,
+               font_path: Path = None,
+               font_size: Optional[int] = None) -> Image:
     """Read a string block from a file and convert it to an image.
 
     Args:
@@ -145,19 +145,19 @@ def file_to_image(file_path: Path | str,
         Image: The generated image.
     """
     grid_str = Path(file_path).read_text()
-    img = string_to_image(grid_str, value_colors, preset, background_color, cell_size,
-                          render_style, font_path, font_size)
+    img = paint(grid_str, value_colors, preset, background_color, cell_size,
+                render_style, font_path, font_size)
     return img
 
 
-def string_to_image(grid_str: str,
-                    value_colors: Optional[dict[str, tuple[int, ...]]] = None,
-                    preset: Optional[str] = None,
-                    background_color: tuple[int, int, int] | str = (255, 255, 255),
-                    cell_size: int = 32,
-                    render_style: RenderStyle = RenderStyle.COLORED_CELLS,
-                    font_path: Path = None,
-                    font_size: Optional[int] = None) -> Image:
+def paint(grid_str: str,
+          value_colors: Optional[dict[str, tuple[int, ...]]] = None,
+          preset: Optional[str] = None,
+          background_color: tuple[int, int, int] | str = (255, 255, 255),
+          cell_size: int = 32,
+          render_style: RenderStyle = RenderStyle.COLORED_CELLS,
+          font_path: Path = None,
+          font_size: Optional[int] = None) -> Image:
     """Convert a string block to an image.
 
     Args:
@@ -208,6 +208,11 @@ def string_to_image(grid_str: str,
                     raise ValueError(
                         f"Invalid show_chars option: {render_style}")
     return img
+
+
+# Backwards-compatible names retained for existing callers.
+string_to_image = paint
+file_to_image = paint_file
 
 
 def draw_character(background_color: tuple[int, int, int], cell_size: int,
@@ -300,3 +305,122 @@ def save_image(img: Image, out_path: Path | str) -> None:
     """
     img.save(out_path)
     print(f"Saved image to {out_path}")
+    
+
+def add_colorbar(img: Image, 
+                 value_colors: dict[str, tuple[int, ...]] | None = None,
+                 preset: Optional[str] = None,
+                 background_color: tuple[int, int, int] | str = (255, 255,
+                                                                 255),
+                 cell_size: int = 32,
+                 render_style: RenderStyle = RenderStyle.COLORED_CELLS,
+                 font_path: Path = None,
+                 font_size: Optional[int] = None,
+                 orientation: str = 'vertical',
+                 position: str = 'right',
+                 padding: int = 5) -> Image:
+    """Add a colorbar and its labels to an image.
+
+    Args:
+        img (Image): The image to add the colorbar to.
+        value_colors (Optional[dict[str, tuple[int, ...]]]): Mapping of values to RGB colors.
+        preset (Optional[str]): Name of a preset colormap to use.
+        background_color (tuple[int, int, int] | str): Background color as an RGB tuple
+        or one of the preset strings.
+        cell_size (int): Size of each cell in pixels.
+        render_style (RenderStyle): Style for rendering the image.
+        font_path (Path): Path to the font file to use for rendering text.
+        font_size (Optional[int]): Size of the font to use for rendering text.
+        orientation (str): Orientation of the colorbar ('vertical' or 'horizontal').
+        position (str): Side of the image to place the colorbar and labels.
+        padding (int): Spacing between the image, colorbar, and labels.
+    Returns:
+        Image: The generated image.
+    """
+    orientation = orientation.lower()
+    position = position.lower()
+    if orientation not in {'vertical', 'horizontal'}:
+        raise ValueError("orientation must be 'vertical' or 'horizontal'.")
+    if position not in {'left', 'right', 'top', 'bottom'}:
+        raise ValueError("position must be 'left', 'right', 'top', or 'bottom'.")
+    if padding < 0:
+        raise ValueError("padding must be non-negative.")
+    if not value_colors and not preset:
+        raise ValueError("value_colors must contain at least one entry or "
+                         "preset must be set.")
+    if preset:
+        value_colors = PRESETS.get(preset, {})
+    labels = sorted(value_colors)
+    background = resolve_color(background_color)
+    string = ''.join(labels) if orientation == 'horizontal' else '\n'.join(labels)
+    colorbar = paint(
+        string, value_colors, preset, background, cell_size,
+        render_style, font_path, font_size,
+    )
+    foreground = (0, 0, 0) if sum(background) >= 384 else (255, 255, 255)
+    label_colors = {label: foreground for label in labels}
+    label_image = paint(
+        string, label_colors, None, background, cell_size,
+        RenderStyle.COLORED_TEXT, font_path, font_size,
+    )
+
+    if orientation == 'vertical':
+        label_side = 'left' if position == 'left' else 'right'
+        panel = Image.new(
+            'RGB',
+            (colorbar.width + padding + label_image.width,
+             max(colorbar.height, label_image.height)),
+            background,
+        )
+        bar_y = (panel.height - colorbar.height) // 2
+        label_y = (panel.height - label_image.height) // 2
+        if label_side == 'left':
+            panel.paste(label_image, (0, label_y))
+            panel.paste(colorbar, (label_image.width + padding, bar_y))
+        else:
+            panel.paste(colorbar, (0, bar_y))
+            panel.paste(label_image, (colorbar.width + padding, label_y))
+    else:
+        label_side = 'top' if position == 'top' else 'bottom'
+        panel = Image.new(
+            'RGB',
+            (max(colorbar.width, label_image.width),
+             colorbar.height + padding + label_image.height),
+            background,
+        )
+        bar_x = (panel.width - colorbar.width) // 2
+        label_x = (panel.width - label_image.width) // 2
+        if label_side == 'top':
+            panel.paste(label_image, (label_x, 0))
+            panel.paste(colorbar, (bar_x, label_image.height + padding))
+        else:
+            panel.paste(colorbar, (bar_x, 0))
+            panel.paste(label_image, (label_x, colorbar.height + padding))
+
+    if position in {'left', 'right'}:
+        result = Image.new(
+            'RGB', (img.width + padding + panel.width,
+                    max(img.height, panel.height)), background,
+        )
+        image_y = (result.height - img.height) // 2
+        panel_y = (result.height - panel.height) // 2
+        if position == 'left':
+            result.paste(panel, (0, panel_y))
+            result.paste(img, (panel.width + padding, image_y))
+        else:
+            result.paste(img, (0, image_y))
+            result.paste(panel, (img.width + padding, panel_y))
+    else:
+        result = Image.new(
+            'RGB', (max(img.width, panel.width),
+                    img.height + padding + panel.height), background,
+        )
+        image_x = (result.width - img.width) // 2
+        panel_x = (result.width - panel.width) // 2
+        if position == 'top':
+            result.paste(panel, (panel_x, 0))
+            result.paste(img, (image_x, panel.height + padding))
+        else:
+            result.paste(img, (image_x, 0))
+            result.paste(panel, (panel_x, img.height + padding))
+    return result

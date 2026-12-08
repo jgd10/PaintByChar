@@ -12,7 +12,7 @@ grid = """0123
 89AB
 """
 
-img = pbc.string_to_image(
+img = pbc.paint(
     grid,
     preset="viridis",
     cell_size=24,
@@ -35,7 +35,7 @@ import paintbychar as pbc
 path = Path("sample_grid.txt")
 path.write_text("A B C\nD E F\nG H I\n")
 
-img = pbc.file_to_image(
+img = pbc.paint_file(
     path,
     value_colors={c: (100, 150, 200) for c in "ABCDEF"},
     cell_size=30,
@@ -56,7 +56,7 @@ grid = """A1
 2B
 """
 
-img = pbc.string_to_image(
+img = pbc.paint(
     grid,
     value_colors={"A": (255, 0, 0), "1": (0, 255, 0), "2": (0, 0, 255), "B": (255, 200, 0)},
     cell_size=40,
@@ -76,7 +76,7 @@ See [examples/styles_example.py](https://github.com/jgd10/PaintByChar/blob/main/
 import paintbychar as pbc
 
 grid = "0123456789"
-img = pbc.string_to_image(
+img = pbc.paint(
     grid,
     preset="plasma",
     cell_size=32,

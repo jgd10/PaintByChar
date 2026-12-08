@@ -1,6 +1,8 @@
 from .core import (
     RenderStyle,
     InputError,
+    paint,
+    paint_file,
     string_to_image,
     file_to_image,
     check_grid_string,
@@ -10,6 +12,7 @@ from .core import (
     save_image,
     resolve_color,
     COLOR_PRESETS,
+    add_colorbar,
     __version__,
 )
 
@@ -17,6 +20,8 @@ __package_name__ = "paintbychar"
 __all__ = [
     "RenderStyle",
     "InputError",
+    "paint",
+    "paint_file",
     "string_to_image",
     "file_to_image",
     "check_grid_string",
@@ -26,6 +31,6 @@ __all__ = [
     "save_image",
     "resolve_color",
     "COLOR_PRESETS",
+    "add_colorbar",
     "__version__",
 ]
-

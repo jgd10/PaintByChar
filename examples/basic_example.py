@@ -11,8 +11,8 @@ def main():
 4567
 89AB
 """
-    img = pbc.string_to_image(grid, preset="viridis", cell_size=24,
-                              render_style=pbc.RenderStyle.COLORED_CELLS)
+    img = pbc.paint(grid, preset="viridis", cell_size=24,
+                    render_style=pbc.RenderStyle.COLORED_CELLS)
     out = output_dir / "output_basic.png"
     pbc.save_image(img, out)
 

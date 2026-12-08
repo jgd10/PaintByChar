@@ -13,7 +13,7 @@ def main():
                     i, k in enumerate('PAINTBYCHR')}
     value_colors[' '] = (235, 240, 245)
     value_colors['*'] = (235, 240, 245)
-    img = pbc.file_to_image("./logo.txt", cell_size=24, value_colors=value_colors,
+    img = pbc.paint_file("./logo.txt", cell_size=24, value_colors=value_colors,
                               render_style=pbc.RenderStyle.COLORED_CELLS)
     out = output_dir / "output_logo.png"
     pbc.save_image(img, out)

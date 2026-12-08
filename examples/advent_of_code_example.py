@@ -93,7 +93,7 @@ def visualize_steps(path: list[tuple[int, int, int]]):
         path_by_step.append(cell)
         string = draw_path_on_terrain(TERRAIN, path_by_step)
 
-        img = pbc.string_to_image(string, value_colors=value_colors,
+        img = pbc.paint(string, value_colors=value_colors,
                                   cell_size=96, background_color='charcoal',
                                   font_size=72,
                                   render_style=pbc.RenderStyle.COLORED_CELLS_WITH_BACKGROUND_TEXT)

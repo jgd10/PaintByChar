@@ -19,8 +19,9 @@ A tiny Python library for turning ASCII grids into colorful images. It is design
 
 ## Features
 
-- `string_to_image()` for direct text-to-image conversion
-- `file_to_image()` for processing a text file as a grid
+- `paint()` for direct text-to-image conversion
+- `paint_file()` for processing a text file as a grid
+- `string_to_image()` and `file_to_image()` remain available as backward-compatible aliases
 - Preset colormaps such as `viridis`, `plasma`, and `terrain`
 - Custom `value_colors` dictionaries for full control over mapping
 - Render modes: filled cells, colored text, and colored cells with background text
@@ -43,7 +44,7 @@ grid = """0123
 89AB
 """
 
-img = pbc.string_to_image(
+img = pbc.paint(
     grid,
     preset="viridis",
     cell_size=24,
