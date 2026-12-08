@@ -31,14 +31,33 @@ class TestGridString:
             m.check_grid_string(grid_str)
 
 
-def test_get_set_mappings_font_fallback():
+def test_get_set_mappings_font_fallback(monkeypatch):
     m = load_main_module()
-    char_map, font = m.get_set_mappings(12, None, Path("nonexistent-font.ttf"),
-                                        None, None)
-    assert isinstance(char_map, dict)
-    # default font should be returned when truetype fails
-    assert (isinstance(font, ImageFont.FreeTypeFont) or isinstance(font,
-                                                                   ImageFont.ImageFont))
+    requested_fonts = []
+    fallback_font = object()
+
+    def fake_truetype(font, size):
+        requested_fonts.append((font, size))
+        if len(requested_fonts) == 1:
+            raise OSError("Simulate unavailable requested font")
+        return fallback_font
+
+    monkeypatch.setattr(m.ImageFont, "truetype", fake_truetype)
+
+    with pytest.warns(UserWarning, match="Attempting to load installed font"):
+        _, loaded_font = m.get_set_mappings(
+            cell_size=12,
+            value_colors=None,
+            font_path=Path("nonexistent-font.ttf"),
+            font_size=12,
+            preset=None,
+        )
+
+    assert loaded_font is fallback_font
+    assert requested_fonts == [
+        (Path("nonexistent-font.ttf"), 12),
+        (Path(m.__file__).parent / "fonts" / "RobotoMono-Regular.ttf", 12),
+    ]
 
 
 def test_get_set_mappings_loads_local_truetype_font():
@@ -390,7 +409,6 @@ def test_file_to_image_reads_unicode_contents(tmp_path):
         value_colors={char: (1, 2, 3) for char in "é界Ω中"},
         render_style=m.RenderStyle.COLORED_CELLS,
     )
-
     assert img.size == (12, 12)
 
 
@@ -437,8 +455,8 @@ def test_get_set_mappings_uses_platform_fallback_font(
 
     def fake_truetype(font, size):
         requested_fonts.append((font, size))
-        if len(requested_fonts) == 1:
-            raise OSError("Simulate unavailable requested font")
+        if len(requested_fonts) < 3:
+            raise OSError("Simulate unavailable font")
         return fallback_font
 
     monkeypatch.setattr(m.platform, "system", lambda: system_name)
@@ -456,5 +474,6 @@ def test_get_set_mappings_uses_platform_fallback_font(
     assert loaded_font is fallback_font
     assert requested_fonts == [
         (Path("missing-font.ttf"), 12),
+        (Path(m.__file__).parent / "fonts" / "RobotoMono-Regular.ttf", 12),
         (expected_font, 12),
     ]
