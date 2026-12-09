@@ -8,7 +8,7 @@ import paintbychar as pbc
 
 ## Core functions
 
-### `string_to_image(grid_str, value_colors=None, preset=None, background_color=(255, 255, 255), cell_size=32, render_style=RenderStyle.COLORED_CELLS, font_path=None, font_size=None)`
+### `paint(grid_str, value_colors=None, preset=None, background_color=(255, 255, 255), cell_size=32, render_style=RenderStyle.COLORED_CELLS, font_path=None, font_size=None)`
 
 Convert a multiline string into an RGB image.
 
@@ -22,9 +22,19 @@ Parameters:
 - `font_path`: optional font file path
 - `font_size`: font size override
 
-### `file_to_image(file_path, value_colors=None, preset=None, background_color=(255, 255, 255), cell_size=32, render_style=RenderStyle.COLORED_CELLS, font_path=None, font_size=None)`
+### `paint_file(file_path, value_colors=None, preset=None, background_color=(255, 255, 255), cell_size=32, render_style=RenderStyle.COLORED_CELLS, font_path=None, font_size=None)`
 
 Read a text file containing a grid and render it as an image.
+
+The previous names `string_to_image` and `file_to_image` are retained as
+backward-compatible aliases for `paint` and `paint_file`.
+
+### `add_colorbar(img, value_colors, orientation="vertical", position="right", padding=5, ...)`
+
+Return a new image with a colorbar and labels added to the requested side.
+Vertical bars display labels beside the bar; horizontal bars display them above
+or below it. When orientation and position conflict, vertical bars use labels
+on the right and horizontal bars use labels below.
 
 ### `save_image(img, out_path)`
 

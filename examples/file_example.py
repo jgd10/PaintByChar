@@ -12,7 +12,7 @@ def main():
     # write a sample grid file
     grid_file.write_text("A B C\nD E F\nG H I\n")
 
-    img = pbc.file_to_image(grid_file,
+    img = pbc.paint_file(grid_file,
                             value_colors={c: (100 + i * 10, 150, 200)
                                           for i, c in
                                           enumerate("ABCDEF")},

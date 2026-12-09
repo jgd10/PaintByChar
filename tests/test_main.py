@@ -2,7 +2,7 @@ import importlib.util
 import sys
 from pathlib import Path
 import pytest
-from PIL import ImageFont, ImageDraw
+from PIL import Image, ImageFont, ImageDraw
 
 
 def load_main_module():
@@ -14,6 +14,43 @@ def load_main_module():
     sys.modules["project_main"] = module
     spec.loader.exec_module(module)
     return module
+
+
+def test_new_paint_names_keep_legacy_aliases():
+    m = load_main_module()
+
+    assert m.string_to_image is m.paint
+    assert m.file_to_image is m.paint_file
+
+
+@pytest.mark.parametrize(
+    ("orientation", "position", "expected_size", "bar_pixel", "image_pixel"),
+    [
+        ("vertical", "right", (24, 8), (13, 0), (0, 1)),
+        ("vertical", "left", (24, 8), (7, 0), (14, 1)),
+        ("vertical", "top", (11, 17), (0, 0), (0, 11)),
+        ("vertical", "bottom", (11, 17), (0, 9), (0, 0)),
+        ("horizontal", "right", (21, 11), (13, 0), (0, 2)),
+        ("horizontal", "left", (21, 11), (0, 0), (11, 2)),
+        ("horizontal", "top", (10, 20), (1, 7), (0, 14)),
+        ("horizontal", "bottom", (10, 20), (1, 9), (0, 0)),
+    ],
+)
+def test_add_colorbar_orientation_and_position(
+    orientation, position, expected_size, bar_pixel, image_pixel
+):
+    m = load_main_module()
+    image = Image.new("RGB", (10, 6), (0, 0, 255))
+    colors = {"A": (255, 0, 0), "B": (0, 255, 0)}
+
+    result = m.add_colorbar(
+        image, colors, cell_size=4, orientation=orientation,
+        position=position, padding=3,
+    )
+
+    assert result.size == expected_size
+    assert result.getpixel(bar_pixel) == colors["A"]
+    assert result.getpixel(image_pixel) == (0, 0, 255)
 
 
 class TestGridString:

@@ -22,7 +22,7 @@ Quick start
    C D
    """
 
-   img = pbc.string_to_image(
+   img = pbc.paint(
        grid,
        value_colors={"A": (255, 0, 0), "B": (0, 255, 0), "C": (0, 0, 255), "D": (255, 255, 0)},
        cell_size=30,
